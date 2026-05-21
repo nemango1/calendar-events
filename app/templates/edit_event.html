@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-page">
+    <a href="{{ url_for('main.calendar') }}" class="back-link">← Назад</a>
+    
+    <h2>РЕДАКТИРОВАТЬ СОБЫТИЕ</h2>
+
+    <form method="POST">
+        <div class="form-group">
+            <label>Заголовок*:</label>
+            <input type="text" name="title" value="{{ event.title }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label>Описание</label>
+            <textarea name="description" rows="4">{{ event.description or '' }}</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label>Дата*:</label>
+            <input type="text" name="event_date" value="{{ event.msk_date.strftime('%Y-%m-%d %H:%M') }}" required>
+            <small>Формат: ГГГГ-ММ-ДД ЧЧ:ММ (Московское время)</small>
+        </div>
+        
+        <div class="buttons">
+            <button type="submit" class="btn-save">сохранить</button>
+            <a href="{{ url_for('main.calendar') }}" class="btn-cancel">отменить</a>
+        </div>
+    </form>
+</div>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    body {
+        background: radial-gradient(circle at center, #d4e0f0 0%, #b8c8e0 50%, #9bb0d0 100%);
+        min-height: 100vh;
+    }
+    
+    .form-page {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 60px 20px;
+    }
+    
+    .back-link {
+        display: inline-block;
+        text-decoration: none;
+        color: #2c3e5c;
+        font-size: 15px;
+        margin-bottom: 25px;
+        padding: 8px 20px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        border-radius: 30px;
+        background: rgba(255, 255, 255, 0.3);
+        transition: all 0.3s ease;
+    }
+    
+    .back-link:hover {
+        background: rgba(255, 255, 255, 0.6);
+        transform: translateX(-3px);
+    }
+    
+    h2 {
+        font-size: 28px;
+        font-weight: 600;
+        text-align: center;
+        margin-bottom: 30px;
+        color: #2c3e5c;
+        animation: fadeIn 0.6s ease;
+    }
+    
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    form {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 20px;
+        padding: 40px 35px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        backdrop-filter: blur(2px);
+        animation: slideUp 0.6s ease;
+    }
+    
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .form-group {
+        margin-bottom: 25px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #2c3e5c;
+        font-size: 14px;
+    }
+    
+    .form-group input,
+    .form-group textarea {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #ddd;
+        border-radius: 12px;
+        font-size: 15px;
+        font-family: inherit;
+        transition: all 0.3s ease;
+        background: white;
+    }
+    
+    .form-group input:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #4a6fa5;
+        box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.2);
+        transform: translateY(-2px);
+    }
+    
+    .form-group input:hover,
+    .form-group textarea:hover {
+        border-color: #9bb0d0;
+    }
+    
+    .form-group textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+    
+    .form-group small {
+        display: block;
+        margin-top: 6px;
+        color: #6c7a8e;
+        font-size: 12px;
+    }
+    
+    .buttons {
+        display: flex;
+        gap: 15px;
+        margin-top: 35px;
+    }
+    
+    .btn-save {
+        flex: 1;
+        background: #2c3e5c;
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 30px;
+        font-size: 16px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .btn-save:hover {
+        background: #4a6fa5;
+        transform: translateY(-3px);
+        box-shadow: 0 6px 16px rgba(74, 111, 165, 0.3);
+    }
+    
+    .btn-save:active {
+        transform: translateY(0);
+    }
+    
+    .btn-cancel {
+        flex: 1;
+        background: rgba(255, 255, 255, 0.8);
+        color: #2c3e5c;
+        border: 1px solid #c5d0e0;
+        padding: 12px 24px;
+        border-radius: 30px;
+        font-size: 16px;
+        text-decoration: none;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-cancel:hover {
+        background: rgba(255, 255, 255, 1);
+        transform: translateY(-3px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        border-color: #4a6fa5;
+    }
+    
+    .btn-cancel:active {
+        transform: translateY(0);
+    }
+</style>
+{% endblock %}

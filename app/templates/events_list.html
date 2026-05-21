@@ -1,0 +1,35 @@
+<div class="top-bar">
+    <a href="{{ url_for('main.index') }}" class="back-btn">← Назад</a>
+    <a href="{{ url_for('main.add_event') }}" class="add-btn">+ добавить событие</a>
+</div>
+
+{% if events %}
+    {% for event in events %}
+        <div class="event-item">
+            <div class="event-header">
+                <strong>{{ event.title }}</strong>
+                <div class="event-actions">
+                    <a href="{{ url_for('main.edit_event', id=event.id) }}">✏️</a>
+                    <a href="{{ url_for('main.delete_event', id=event.id) }}" onclick="return confirm('Удалить?')">🗑️</a>
+                </div>
+            </div>
+            {% if event.description %}
+                <div class="event-desc">{{ event.description }}</div>
+            {% endif %}
+            <div class="event-date">📅 Дата: {{ event.msk_date.strftime('%Y-%m-%d %H:%M') }}</div>
+            <div class="event-status">
+                {% if event.reminder_sent %}
+                    <span class="status-sent">✅ Ожидает напоминания</span>
+                {% else %}
+                    <span class="status-pending">⏰ Ожидает напоминания</span>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <p>Нет событий</p>
+{% endif %}
+
+<div class="footer">
+    Сервис разработан в рамках курсового проекта<br>2026
+</div>

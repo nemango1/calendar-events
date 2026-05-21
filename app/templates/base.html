@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Календарь событий</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: radial-gradient(circle at center, #d4e0f0 0%, #b8c8e0 50%, #9bb0d0 100%);
+            min-height: 100vh;
+        }
+        
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .toast {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            min-width: 320px;
+            max-width: 380px;
+            animation: slideInRight 0.3s ease forwards;
+            border: 1px solid rgba(74, 111, 165, 0.2);
+            overflow: hidden;
+        }
+        
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(100%); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .toast-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 16px;
+            background: linear-gradient(135deg, #2c3e5c 0%, #4a6fa5 100%);
+        }
+        
+        .toast-icon { font-size: 18px; }
+        .toast-title { flex: 1; font-size: 14px; font-weight: 600; color: white; }
+        .toast-close { background: none; border: none; color: white; font-size: 18px; cursor: pointer; }
+        .toast-body { padding: 16px; background: white; }
+        .toast-event-title { font-size: 15px; font-weight: 600; color: #2c3e5c; margin-bottom: 6px; }
+        .toast-event-message { font-size: 13px; color: #6c7a8e; }
+    </style>
+</head>
+<body>
+    {% block content %}{% endblock %}
+    
+    <div class="toast-container"></div>
+    
+    <script>
+        console.log('✅ Система уведомлений запущена');
+        
+        function showNotification(title, message) {
+            const container = document.querySelector('.toast-container');
+            const toastId = 'toast-' + Date.now();
+            
+            const toastHtml = `
+                <div id="${toastId}" class="toast" role="alert">
+                    <div class="toast-header">
+                        <span class="toast-icon">🔔</span>
+                        <strong class="toast-title">Напоминание</strong>
+                        <button type="button" class="toast-close" onclick="this.closest('.toast').remove()">✕</button>
+                    </div>
+                    <div class="toast-body">
+                        <div class="toast-event-title">${escapeHtml(title)}</div>
+                        <div class="toast-event-message">${escapeHtml(message)}</div>
+                    </div>
+                </div>
+            `;
+            
+            container.insertAdjacentHTML('beforeend', toastHtml);
+            
+            setTimeout(() => {
+                const toast = document.getElementById(toastId);
+                if (toast) toast.remove();
+            }, 20000);
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function updateEventStatus(reminders) {
+    reminders.forEach(reminder => {
+        
+        const allTabs = document.querySelectorAll('.tab-content');
+        
+        allTabs.forEach(tab => {
+            const eventItems = tab.querySelectorAll('.event-item');
+            for (let item of eventItems) {
+                const titleElem = item.querySelector('.event-header strong');
+                if (titleElem && titleElem.textContent === reminder.title) {
+                    
+                    const statusSpan = item.querySelector('.event-status span');
+                    if (statusSpan) {
+                        statusSpan.textContent = '✅ Напоминание отправлено';
+                        statusSpan.className = 'status-sent';
+                    }
+                    item.classList.add('completed');
+                    console.log('Обновлена карточка в вкладке:', reminder.title);
+                    break;
+                }
+            }
+        });
+        
+        
+        const activeTab = document.getElementById('active-tab');
+        const completedTab = document.getElementById('completed-tab');
+        const allTab = document.getElementById('all-tab');
+        
+        if (activeTab && completedTab) {
+            
+            const activeCards = activeTab.querySelectorAll('.event-item');
+            for (let card of activeCards) {
+                const titleElem = card.querySelector('.event-header strong');
+                if (titleElem && titleElem.textContent === reminder.title) {
+                    
+                    const clonedCard = card.cloneNode(true);
+                    // Добавляем в выполненную вкладку
+                    completedTab.appendChild(clonedCard);
+                    
+                    card.remove();
+                    console.log('Карточка перемещена в выполненные');
+                    break;
+                }
+            }
+            
+            
+            if (activeTab.querySelectorAll('.event-item').length === 0) {
+                const emptyInActive = activeTab.querySelector('.empty-state');
+                if (!emptyInActive) {
+                    activeTab.innerHTML = '<div class="empty-state"><p>📭 Нет активных событий</p></div>';
+                }
+            }
+            
+            if (completedTab.querySelectorAll('.event-item').length === 1) {
+                const emptyInCompleted = completedTab.querySelector('.empty-state');
+                if (emptyInCompleted) emptyInCompleted.remove();
+            }
+        }
+    });
+}
+        function refreshCurrentTab() {
+    
+    const activeTab = document.querySelector('.tab-content.active');
+    if (activeTab) {
+        const tabId = activeTab.id;
+        
+        console.log('Обновляем вкладку:', tabId);
+    }
+}
+        function checkReminders() {
+            console.log('🔄 Проверка напоминаний...');
+            fetch('/check-notifications')
+                .then(res => res.json())
+                .then(data => {
+                    console.log('📦 Ответ сервера:', data);
+                    if (data.reminders && data.reminders.length > 0) {
+                        console.log('🎉 Найдено напоминаний:', data.reminders.length);
+                        data.reminders.forEach(r => showNotification(r.title, r.message));
+                        updateEventStatus(data.reminders);
+                    }
+                })
+                .catch(error => console.error('❌ Ошибка:', error));
+        }
+        
+        
+        setInterval(checkReminders,5000);
+        setTimeout(checkReminders, 5000);
+    </script>
+</body>
+</html>

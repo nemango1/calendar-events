@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="main-page">
+    <h1>Календарь событий</h1>
+    <h1>твой личный ежедневник</h1>
+    
+    <div class="card card-1">
+        <h3>О чем наш сервис?</h3>
+        <p>Мы помогаем вам ничего не забыть! Создавайте события, устанавливайте дату и время, а мы вовремя напомним о важной встрече, дне рождения друга или дедлайне по работе. Просто добавьте событие в календарь — и забудьте о нем до момента напоминания.</p>
+    </div>
+    
+    <div class="card card-2">
+        <h3>Какую мы несем пользу?</h3>
+        <p>Больше никаких пропущенных встреч и забытых важных дат! Наш сервис помогает организовать время, снижает уровень стресса и экономит ваши нервные клетки. Вы всегда будете в курсе предстоящих событий, сможете планировать свой день и ничего не упустите из виду.</p>
+    </div>
+    
+    <div class="button-center">
+        <a href="{{ url_for('main.calendar') }}" class="btn-start">приступить к планированию</a>
+    </div>
+    
+    <div class="contacts">
+        <h3>Остались вопросы? Свяжитесь с нами!</h3>
+        <div class="social-icons">
+            <a href="https://t.me/nemango05" target="_blank" class="social-link">📱 Telegram</a>
+            <a href="https://vk.com/maruuuusya_a" target="_blank" class="social-link">📱 VK</a>
+        </div>
+    </div>
+    
+    <div class="footer">
+        Сервис разработан в рамках курсового проекта<br>
+        2026
+    </div>
+</div>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+        background: radial-gradient(circle at center, #d4e0f0 0%, #b8c8e0 50%, #9bb0d0 100%);
+        min-height: 100vh;
+    }
+    
+    .main-page {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 60px 20px;
+    }
+    
+    h1 {
+        font-size: 28px;
+        font-weight: 600;
+        text-align: center;
+        margin-bottom: 10px;
+        color: #1a1a1a;
+        animation: fadeIn 0.8s ease;
+    }
+    
+    h1:first-of-type {
+        margin-bottom: 5px;
+    }
+    
+    h1:last-of-type {
+        margin-bottom: 30px;
+        font-size: 20px;
+        font-weight: 400;
+        color: #2c3e5c;
+    }
+    
+    /* Анимация для карточек */
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+    
+    .card {
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 12px;
+        padding: 20px 24px;
+        margin-bottom: 16px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        opacity: 0;
+        animation: slideUp 0.6s ease forwards;
+        backdrop-filter: blur(2px);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+    
+    
+    .card-1 {
+        animation-delay: 1s;
+    }
+    
+    
+    .card-2 {
+        animation-delay: 2s;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        border-color: rgba(255, 255, 255, 0.5);
+        background: rgba(255, 255, 255, 1);
+    }
+    
+    .card h3 {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #2c3e5c;
+        transition: color 0.3s ease;
+    }
+    
+    .card:hover h3 {
+        color: #4a6fa5;
+    }
+    
+    .card p {
+        font-size: 15px;
+        color: #4a5568;
+        line-height: 1.5;
+        transition: color 0.3s ease;
+    }
+    
+    .card:hover p {
+        color: #2d3748;
+    }
+    
+    .button-center {
+        text-align: center;
+        margin: 40px 0 50px;
+        opacity: 0;
+        animation: fadeIn 0.8s ease forwards;
+        animation-delay: 3s;
+    }
+    
+    .btn-start {
+        display: inline-block;
+        background: #2c3e5c;
+        color: white;
+        text-decoration: none;
+        padding: 12px 32px;
+        border-radius: 30px;
+        font-size: 16px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .btn-start:hover {
+        background: #4a6fa5;
+        transform: scale(1.05);
+        box-shadow: 0 4px 12px rgba(74, 111, 165, 0.3);
+    }
+    
+    .contacts {
+        text-align: center;
+        border-top: 1px solid rgba(255, 255, 255, 0.5);
+        padding-top: 40px;
+        opacity: 0;
+        animation: fadeIn 0.8s ease forwards;
+        animation-delay: 4s;
+    }
+    
+    .contacts h3 {
+        font-size: 18px;
+        font-weight: 500;
+        margin-bottom: 20px;
+        color: #2c3e5c;
+    }
+    
+    .social-icons {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        margin-bottom: 40px;
+    }
+    
+    .social-link {
+        text-decoration: none;
+        color: #3b5a7c;
+        font-size: 15px;
+        transition: all 0.3s ease;
+        padding: 5px 10px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.5);
+    }
+    
+    .social-link:hover {
+        color: #4a6fa5;
+        transform: translateY(-2px);
+        background: rgba(255, 255, 255, 0.9);
+    }
+    
+    .footer {
+        text-align: center;
+        padding-top: 30px;
+        margin-top: 20px;
+        font-size: 12px;
+        color: #4a6fa5;
+        line-height: 1.5;
+        border-top: 1px solid rgba(255, 255, 255, 0.5);
+        transition: color 0.3s ease;
+        opacity: 0;
+        animation: fadeIn 0.8s ease forwards;
+        animation-delay: 5s;
+    }
+    
+    .footer:hover {
+        color: #2c3e5c;
+    }
+</style>
+{% endblock %}
